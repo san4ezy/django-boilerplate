@@ -37,7 +37,7 @@ Get your project up and running in less than 5 minutes:
 Copy environment templates and replace initial project placeholders (prompts for confirmation):
 
 ```bash
-uv run fab setup
+fab setup
 ```
 
 ### 2. Generate Cryptographic Keys
@@ -45,7 +45,7 @@ uv run fab setup
 Generate random secure keys (`POSTGRES_PASSWORD`, `SECRET_KEY`, `JWT_SIGNING_KEY`, `JWT_PAYLOAD_ENCRYPTION_KEY`) and save them to `.env`:
 
 ```bash
-uv run fab keygen
+fab keygen
 ```
 
 ### 3. Build & Run Containers
@@ -53,15 +53,15 @@ uv run fab keygen
 Build Docker images and start containers in the background:
 
 ```bash
-uv run fab docker.build
-uv run fab docker.up
+fab docker.build
+fab docker.up
 ```
 
 ### 4. Apply Database Migrations & Create Superuser
 
 ```bash
-uv run fab dj.migrate
-uv run fab dj.createsuperuser
+fab dj.migrate
+fab dj.createsuperuser
 ```
 
 Your Django application is now running at: `http://localhost:8000/admin/`
@@ -70,69 +70,69 @@ Your Django application is now running at: `http://localhost:8000/admin/`
 
 ## Available Commands
 
-Run `uv run fab --list` (or `fab --list` inside an activated virtual environment) to view all available namespaces and tasks. Note that `dj.*` and `django.*` are interchangeable aliases.
+Run `fab --list` (or `fab --list` inside an activated virtual environment) to view all available namespaces and tasks. Note that `dj.*` and `django.*` are interchangeable aliases.
 
 ### Setup & Secrets
 
-- `uv run fab setup` — Copy environment templates and populate project placeholders.
-- `uv run fab keygen` — Generate secure random secrets and write them to `.env`.
+- `fab setup` — Copy environment templates and populate project placeholders.
+- `fab keygen` — Generate secure random secrets and write them to `.env`.
 
 ### Docker Operations (`docker.*`)
 
-- `uv run fab docker.build` — Build Docker service images.
-- `uv run fab docker.up` — Start containers in background.
-- `uv run fab docker.down` — Stop and remove running containers.
-- `uv run fab docker.start` — Start existing stopped containers.
-- `uv run fab docker.stop` — Stop running containers without removing them.
-- `uv run fab docker.restart` — Restart containers (accepts optional `--args`).
-- `uv run fab docker.rebuild` — Full rebuild cycle (`down` -> `build` -> `up`).
-- `uv run fab docker.logs` — Tail application container logs (defaults to `--tail 100 -f`).
-- `uv run fab docker.ps` — List running project containers.
-- `uv run fab docker.bash` — Open interactive bash session inside the application container.
+- `fab docker.build` — Build Docker service images.
+- `fab docker.up` — Start containers in background.
+- `fab docker.down` — Stop and remove running containers.
+- `fab docker.start` — Start existing stopped containers.
+- `fab docker.stop` — Stop running containers without removing them.
+- `fab docker.restart` — Restart containers (accepts optional `--args`).
+- `fab docker.rebuild` — Full rebuild cycle (`down` -> `build` -> `up`).
+- `fab docker.logs` — Tail application container logs (defaults to `--tail 100 -f`).
+- `fab docker.ps` — List running project containers.
+- `fab docker.bash` — Open interactive bash session inside the application container.
 
 ### Django Management & Generators (`dj.*` / `django.*`)
 
-- `uv run fab dj.migrate` — Apply database migrations (accepts optional `--args`).
-- `uv run fab dj.makemigrations` — Generate new database migrations (accepts optional `--args`).
-- `uv run fab dj.showmigrations` — List status of all migrations.
-- `uv run fab dj.createsuperuser` — Create a Django superuser interactively.
-- `uv run fab dj.shell` — Open interactive Django shell (`shell_plus`).
-- `uv run fab dj.startapp <name>` — Scaffold a new Django app under `apps/<name>` from `boilerplate/startapp/`.
-- `uv run fab dj.makecommand <app> <name>` — Scaffold a new management command in `apps/<app>/management/commands/<name>.py`.
+- `fab dj.migrate` — Apply database migrations (accepts optional `--args`).
+- `fab dj.makemigrations` — Generate new database migrations (accepts optional `--args`).
+- `fab dj.showmigrations` — List status of all migrations.
+- `fab dj.createsuperuser` — Create a Django superuser interactively.
+- `fab dj.shell` — Open interactive Django shell (`shell_plus`).
+- `fab dj.startapp <name>` — Scaffold a new Django app under `apps/<name>` from `boilerplate/startapp/`.
+- `fab dj.makecommand <app> <name>` — Scaffold a new management command in `apps/<app>/management/commands/<name>.py`.
 
 ### Project Tools (`tools.*`)
 
-- `uv run fab tools.populate` — Run the custom `populate` management command to seed initial data.
+- `fab tools.populate` — Run the custom `populate` management command to seed initial data.
 
 ### Database Backup & Restore (`db.*`)
 
-- `uv run fab db.backup` — Dump PostgreSQL database into `backups/<timestamp>.db`.
-- `uv run fab db.restore` — Restore PostgreSQL database from the latest `.db` dump in `backups/`.
+- `fab db.backup` — Dump PostgreSQL database into `backups/<timestamp>.db`.
+- `fab db.restore` — Restore PostgreSQL database from the latest `.db` dump in `backups/`.
 
 ### Testing (`test.*`)
 
 Tests run locally via `uv run pytest` using `config.settings.test`:
 
-- `uv run fab test.all` — Run the full test suite.
-- `uv run fab test.core` — Run tests specifically for `apps/core`.
-- `uv run fab test.coverage` (alias: `test.cov`) — Run tests with a terminal missing-lines coverage report.
-- `uv run fab test.html` — Generate an HTML coverage report in `coverage_html/`.
+- `fab test.all` — Run the full test suite.
+- `fab test.core` — Run tests specifically for `apps/core`.
+- `fab test.coverage` (alias: `test.cov`) — Run tests with a terminal missing-lines coverage report.
+- `fab test.html` — Generate an HTML coverage report in `coverage_html/`.
 
 ### Code Quality & Linters (`lint.*`)
 
 Linters run locally via `uv run` and accept an optional target path `-t <path>` (defaults to `.`):
 
-- `uv run fab lint.all` — Run all quality checks (`ruff check`, `black --check`, `isort --check-only`, `flake8`, `mypy`).
-- `uv run fab lint.all-fix` — Auto-fix imports and formatting (`isort`, `ruff check --fix`, `ruff format`, `black`).
-- `uv run fab lint.ruff-check` (alias: `lint.ruff`) — Run Ruff linter.
-- `uv run fab lint.ruff-format` (alias: `lint.format`) — Format code with Ruff.
-- `uv run fab lint.ruff-fix` (alias: `lint.fix`) — Auto-fix lint issues with Ruff.
-- `uv run fab lint.black-check` — Check code formatting with Black.
-- `uv run fab lint.black-fix` (alias: `lint.black`) — Auto-format code with Black.
-- `uv run fab lint.isort-check` — Check import sorting with isort.
-- `uv run fab lint.isort-fix` (alias: `lint.isort`) — Auto-sort imports with isort.
-- `uv run fab lint.flake8` — Run Flake8 linter.
-- `uv run fab lint.mypy` — Perform static type checking with mypy.
+- `fab lint.all` — Run all quality checks (`ruff check`, `black --check`, `isort --check-only`, `flake8`, `mypy`).
+- `fab lint.all-fix` — Auto-fix imports and formatting (`isort`, `ruff check --fix`, `ruff format`, `black`).
+- `fab lint.ruff-check` (alias: `lint.ruff`) — Run Ruff linter.
+- `fab lint.ruff-format` (alias: `lint.format`) — Format code with Ruff.
+- `fab lint.ruff-fix` (alias: `lint.fix`) — Auto-fix lint issues with Ruff.
+- `fab lint.black-check` — Check code formatting with Black.
+- `fab lint.black-fix` (alias: `lint.black`) — Auto-format code with Black.
+- `fab lint.isort-check` — Check import sorting with isort.
+- `fab lint.isort-fix` (alias: `lint.isort`) — Auto-sort imports with isort.
+- `fab lint.flake8` — Run Flake8 linter.
+- `fab lint.mypy` — Perform static type checking with mypy.
 
 ---
 
