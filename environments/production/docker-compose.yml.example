@@ -1,32 +1,87 @@
-services:
+x-app-base: &app-base
+  image: "<PROJECT_NAME>_<APP_NAME>"
+  restart: unless-stopped
+  env_file:
+    - app.env
+  volumes:
+    - ../../:/app
+    - app_logs:/app/logs
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
 
+services:
   <APP_NAME>:
+    <<: *app-base
     build:
       context: ../../
       dockerfile: Dockerfile
       args:
-        ENV: ${ENV}
+        ENV: ${ENV:-development}
+        UID: ${HOST_UID:-1000}
+        GID: ${HOST_GID:-1000}
     container_name: "<PROJECT_NAME>_<APP_NAME>"
-    image: "<PROJECT_NAME>_<APP_NAME>"
-    restart: unless-stopped
-    env_file:
-      - app.env
-    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3
-    volumes:
-      - ../../:/app
+    command: python manage.py runserver 0.0.0.0:8000
     ports:
       - "<APP_PORT>:8000"
+
+  celery_worker:
+    <<: *app-base
+    container_name: "<PROJECT_NAME>_celery_worker"
+    command: celery -A config worker -l info
     depends_on:
-      - db
+      <APP_NAME>:
+        condition: service_started
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["NONE"]
+
+  celery_beat:
+    <<: *app-base
+    container_name: "<PROJECT_NAME>_celery_beat"
+    command: celery -A config beat -l info
+    depends_on:
+      <APP_NAME>:
+        condition: service_started
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["NONE"]
 
   db:
-    image: "postgres:14.5-alpine"
+    image: "postgres:18.7-alpine"
     container_name: "<PROJECT_NAME>_db"
     restart: unless-stopped
     env_file:
       - app.env
     volumes:
-      - postgres:/var/lib/postgresql/data
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: "redis:8.12-alpine"
+    container_name: "<PROJECT_NAME>_redis"
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
 volumes:
   postgres:
+  redis_data:
+  app_logs:
