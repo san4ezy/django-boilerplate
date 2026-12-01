@@ -13,7 +13,6 @@ dependencies = [
     "drf-yasg>=1.21.17",
     "drf-gears>=0.10.7",
     "cryptography>=50.0.2",
-
     # Database & ORM helpers
     "psycopg[binary]>=3.3.6",
     "dj-database-url>=3.1.2",
@@ -22,18 +21,16 @@ dependencies = [
     "django-soft-delete>=1.0.23",
     "django-admin-sortable2>=2.3.1",
     "django-json-widget>=2.1.1",
-
     # Security & Utilities
     "django-cors-headers>=4.9.0",
     "python-dotenv>=1.2.4",
     "orjson>=3.12",
     "pillow>=12.3",
-
     # Storage & Cache
     "django-redis>=7.0.0",
-
     # UI Theme
     "django-jazzmin>=3.0.5",
+    "celery>=5.7.0",
 ]
 
 [dependency-groups]
